@@ -23,9 +23,13 @@ Open with an owner, N/A with a reason.
   defences, leak checks.
 - data: passwords, secrets and data exposure. Hashing, policy,
   tokens, storage rules, minimisation, recovery, breach playbook.
+- privacy: data protection law, GDPR and Nigeria NDPA. Lawful basis,
+  consent, privacy notice, rights on the clock, erasure and export,
+  DPIA, processor contracts, transfers, 72 hour breach clock, DPO and
+  registration, cookies, evidence file.
 - supply: dependencies, CI and releases. Pinning, least privilege
   workflows, signed releases, SBOM, threat model upkeep.
 
-Most public products need web or mobile or desktop, plus data, plus
-supply. Add agent where a model acts, vps or homelab where you host,
+Most public products need web or mobile or desktop, plus data,
+privacy, plus supply. Add agent where a model acts, vps or homelab where you host,
 smarthome where devices join, tor where private access matters.

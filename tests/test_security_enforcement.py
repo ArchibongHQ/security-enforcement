@@ -284,6 +284,31 @@ class ScanTests(unittest.TestCase):
             self.assertIn("node_modules", coverage["skipped_dirs"])
             self.assertEqual(len(coverage["suppressed"]), 1)
 
+    def test_privacy_profile_gdpr_ndpa(self):
+        items = se.checklist("privacy")
+        blob = " ".join(i["title"] + i["fix"] + i["source"] for i in items)
+        for needle in ["lawful basis", "consent", "72 hours", "DPIA",
+                       "processor", "erasure", "GDPR", "NDPA"]:
+            self.assertIn(needle, blob, needle)
+        self.assertGreaterEqual(len(items), 14)
+
+    def test_privacy_rules(self):
+        f = self.scan({
+            "index.html": '<form><input type="email"><input type="checkbox" name="marketing" checked></form>'
+                          '<script src="https://www.googletagmanager.com/gtag/js"></script>\n',
+        })
+        rules = self.rules(f)
+        self.assertIn("SEC106", rules)
+        self.assertIn("SEC107", rules)
+        self.assertIn("SEC108", rules)
+
+    def test_privacy_notice_present_no_absence(self):
+        f = self.scan({
+            "index.html": '<form><input type="email"></form><a href="/privacy">Privacy notice</a>\n',
+            "privacy.md": "# Privacy notice\nLawful basis and rights.\n",
+        })
+        self.assertNotIn("SEC108", self.rules(f))
+
 
 if __name__ == "__main__":
     unittest.main()

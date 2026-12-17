@@ -4,7 +4,7 @@ Date: 17 December 2026. Run locally on the shipped tree.
 
 ## Test suite
 
-37 tests, all passing. Coverage: secret shapes with redaction, env and
+40 tests, all passing. Coverage: secret shapes with redaction, env and
 key files, dangerous code, SQL string building, HTML sinks, TLS and
 CORS, debug and bind, weak password hashing, agent instruction
 override and hidden unicode, credential harvesting, mobile cleartext
@@ -50,3 +50,18 @@ Seeded patterns prove the rules fire on known shapes. They do not
 prove detection of novel attacks, and a clean self scan does not
 prove this tool is safe. Live checks, dependency flaw data and human
 review remain owed on any real surface, as the report states.
+
+## Version 0.2.0, privacy profile
+
+Added after a direct question about GDPR cover. The data profile
+covered minimisation, retention, deletion and breach readiness, but
+named no privacy law. Version 0.2.0 adds an eleventh profile,
+privacy, with 17 checklist items across GDPR and the Nigeria Data
+Protection Act 2023 with its GAID directive: lawful basis, consent,
+privacy notice, rights within one month, erasure and export, DPIA,
+processor contracts, transfers, 72 hour breach notification, DPO and
+registration, cookies, children and sensitive data, marketing and
+automated decisions, evidence file. New scanner rules flag pre-ticked
+consent boxes, third party trackers, and personal data collection
+with no privacy notice found. This is a checklist and scanner, not
+legal advice and not a compliance certificate.
