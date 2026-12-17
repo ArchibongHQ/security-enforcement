@@ -17,6 +17,20 @@ a lockdown checklist for each surface people actually ship.
 
 Maintainer: Peter Archibong (ArchibongHQ)
 
+## Contents
+
+- [Status](#status) · [What it does](#what-it-does) ·
+  [Who it is for](#who-it-is-for-and-who-it-is-not-for) ·
+  [Why this exists](#why-this-exists) · [Workflow](#workflow) ·
+  [Architecture](#architecture) · [Quick start](#quick-start) ·
+  [Standard procedure](#standard-procedure) ·
+  [Agent skill and MCP](#agent-skill-and-mcp) ·
+  [Principles](#principles) · [Repository map](#repository-map) ·
+  [Development](#development) · [Core concepts](#core-concepts) ·
+  [Configuration and privacy](#configuration-and-privacy) ·
+  [Release builds](#release-builds) · [Contributing](#contributing) ·
+  [Roadmap](#roadmap) · [Legal](#legal) · [Licence](#licence)
+
 ## Status
 
 Version 0.2.0. The scanner, skill, profiles, templates, CI workflows and
@@ -58,7 +72,38 @@ state. Those need live probes, test accounts and drills. The report
 says this on every run, because a gate that overclaims is worse than no
 gate.
 
+## Who it is for, and who it is not for
+
+For developers and coding agents who ship public websites, apps,
+agents and servers and want one deterministic security gate in CI,
+pre-commit and every coding brief. Not for anyone who needs a
+penetration test, a compliance certificate or legal advice. Those need
+people with those licences. This tool makes the known bad patterns and
+the owed checks impossible to miss quietly.
+
+## Why this exists
+
+Security checklists live in documents nobody opens at merge time, and
+scanners that phone home or print the secret they found create the
+leak they claim to prevent. This project puts the checklist, the
+scanner and the agent skill in one offline file and one skill, so the
+gate runs everywhere the code runs and reports what it could not
+check instead of claiming clean.
+
 ## Workflow
+
+```mermaid
+flowchart LR
+  A[Baseline scan] --> B[Threat model the change]
+  B --> C[Fix critical and high]
+  C --> D[Changed scan fast]
+  D --> E[Full scan before merge]
+  E --> F{Gate}
+  F -->|pass| G[Ship with verdict]
+  F -->|block| C
+  E --> H[Profile checklist before release]
+```
+
 
 1. Baseline first. Scan the clean tree, record old findings. Only new
    findings belong to the change in front of you.
@@ -124,7 +169,7 @@ pre-commit call the copy in `.security/` on every push and commit.
 - Nightly: full scan with warnings, expired baselines resurfaced,
   dependency and patch state checked live where the surface allows.
 
-## Agent skill
+## Agent skill and MCP
 
 Load `skills/security-enforcement/SKILL.md` in Claude, Codex or any
 coding agent. It routes by surface to the profile checklists, names the
@@ -132,6 +177,9 @@ gate policy imported from skill scanning practice, and sets the report
 shape. Invoke it on every coding task, pull request, release, skill
 install, MCP config change, server config change and deploy change, the
 same way a QA gate is invoked: by rule and by hook, not by memory.
+There is no MCP server to install. The skill plus the CLI are the
+interface, and the agent profile covers MCP servers you connect:
+pin them, gate them before install, least privilege tools.
 
 ## Principles
 
@@ -171,9 +219,9 @@ Python 3.11 or newer. No dependencies to install.
 
 ## Core concepts
 
-- **Profile**: a surface with its own checklist and rules. Ten ship:
-  web, mobile, desktop, agent, vps, homelab, smarthome, tor, data,
-  supply.
+- **Profile**: a surface with its own checklist and rules. Eleven
+  ship: web, mobile, desktop, agent, vps, homelab, smarthome, tor,
+  data, privacy, supply.
 - **Finding**: rule id, severity, file, line, redacted evidence, fix,
   source, fingerprint.
 - **Verdict**: ship, ship with warnings, or do not ship, from the
@@ -192,7 +240,8 @@ fingerprints, never secret values. There is no telemetry.
 ## Release builds
 
 Releases ship a zip of the tool, skill, templates and docs with a
-SHA-256 checksum, attached to the GitHub Release. Download, unzip, run
+SHA-256 checksum, attached to the
+[GitHub Release](https://github.com/ArchibongHQ/security-enforcement/releases). Download, unzip, run
 with Python 3.11 or newer. No installer writes outside the folder you
 choose, and `adopt` never overwrites without `--force`.
 
@@ -218,7 +267,32 @@ not a penetration test, an audit opinion or a compliance certification,
 and a clean scan is not a promise that a system is safe. Use it on
 systems you own or are authorised to test.
 
-## License
+## Licence
 
-MIT. Copyright (c) 2026 Peter Archibong. See [LICENSE](LICENSE) for the
-full text.
+MIT License
+
+Copyright (c) 2026 Peter Archibong
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Maintainer note
+
+Maintained by Peter Archibong (ArchibongHQ). Issues with a surface, a
+pattern and a source get the fastest answer. Security reports go
+through [SECURITY.md](SECURITY.md), not public issues.
