@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 SEVERITIES = ["critical", "high", "medium", "low"]
 SCORE = {"critical": 50, "high": 25, "medium": 10, "low": 5}
@@ -476,6 +476,62 @@ PROFILES = {
              "Threat Modeling Manifesto, MITRE ATLAS"),
         ),
     },
+    "privacy": {
+        "name": "Data protection and privacy law (GDPR, NDPA)",
+        "items": _items(
+            ("PRI-01", "Know your role and map the data",
+             "Controller, joint controller or processor decided per activity. Record of processing kept current: purposes, categories of people and data, recipients, transfers, retention, security measures.",
+             "GDPR Art 4, 26, 30; NDPA s.24"),
+            ("PRI-02", "Lawful basis recorded for every purpose",
+             "One basis per purpose: consent, contract, legal obligation, vital interests, public task or legitimate interests with a documented balancing test. Special category data needs its own condition.",
+             "GDPR Art 5, 6, 9; NDPA s.24, s.25"),
+            ("PRI-03", "Consent is real where consent is the basis",
+             "Freely given, specific, informed, unambiguous. No pre-ticked boxes, no bundled consent, withdrawal as easy as giving, consent records kept with time, wording and version.",
+             "GDPR Art 4, 7; NDPA s.25, s.26"),
+            ("PRI-04", "Privacy notice before collection",
+             "Who you are, contact, lawful basis, purposes, recipients, retention, rights, complaint route, automated decisions. Given at collection, plain language, versioned.",
+             "GDPR Art 13, 14; NDPA s.27"),
+            ("PRI-05", "Rights requests answered on the clock",
+             "Access, rectification, erasure, restriction, portability and objection handled within one month, identity verified, requests logged, free unless manifestly unfounded.",
+             "GDPR Art 12, 15-22; NDPA Part VI"),
+            ("PRI-06", "Erasure and export actually work",
+             "Delete removes live data and expires backups and logs on a schedule. Export gives the person their data in a structured machine readable format.",
+             "GDPR Art 17, 20; NDPA s.34, s.35"),
+            ("PRI-07", "Minimisation, purpose limit and retention enforced",
+             "Collect less, use only for the stated purpose, retention set per data type and deletion carried out, accuracy maintained.",
+             "GDPR Art 5; NDPA s.24"),
+            ("PRI-08", "DPIA before high risk processing",
+             "Impact assessment before profiling, automated decisions with legal effect, large scale sensitive data or systematic monitoring. Consult the regulator where risk stays high.",
+             "GDPR Art 35, 36; NDPA s.28, GAID Art 28"),
+            ("PRI-09", "Processor contracts signed for every vendor",
+             "Written agreement with every processor and sub-processor: instructions only, confidentiality, security, breach notice, deletion at end, audit rights.",
+             "GDPR Art 28; NDPA s.29, s.30"),
+            ("PRI-10", "Cross border transfers have a recorded basis",
+             "Adequacy, standard clauses or another safeguard recorded per transfer. No silent transfer to a vendor region nobody chose.",
+             "GDPR Art 44-49; NDPA s.41-43"),
+            ("PRI-11", "Security measures fit the risk",
+             "Encryption in transit and at rest, access control, resilience, restore tested, regular testing. Measures documented so accountability can be shown.",
+             "GDPR Art 5, 25, 32; NDPA s.39"),
+            ("PRI-12", "Breach clock ready: 72 hours",
+             "Detect, assess and notify the regulator within 72 hours where risk is likely, tell affected people without delay where risk is high, record every breach either way. Processors notify the controller without delay.",
+             "GDPR Art 33, 34; NDPA s.40, GAID Art 33"),
+            ("PRI-13", "DPO and registration duties checked",
+             "Assess whether a data protection officer is mandatory, publish contact details. In Nigeria, controllers of major importance register with the Commission and file audit returns.",
+             "GDPR Art 37-39; NDPA s.32, s.44, GAID"),
+            ("PRI-14", "Cookies and tracking wait for consent",
+             "No non-essential cookies, pixels or trackers before consent, reject as easy as accept, consent state honoured across pages and apps.",
+             "GDPR Art 6, 7; ePrivacy rules"),
+            ("PRI-15", "Children and sensitive data get extra care",
+             "Age appropriate design, parental consent where required, sensitive categories minimised, access named and logged.",
+             "GDPR Art 8, 9; NDPA s.30, s.31"),
+            ("PRI-16", "Marketing and automated decisions are lawful",
+             "Direct marketing only on a valid basis with opt out in every message. Automated decisions with legal effect explained, human review offered.",
+             "GDPR Art 21, 22; NDPA s.37, s.38"),
+            ("PRI-17", "Evidence file kept, review on a cadence",
+             "Policies, records, assessments, contracts, consent logs, breach log and training records in one place. A checklist without evidence does not defend a claim.",
+             "GDPR Art 5, 24; NDPA s.24, GAID"),
+        ),
+    },
 }
 
 PROFILE_ALIASES = {
@@ -485,6 +541,7 @@ PROFILE_ALIASES = {
     "server": "vps", "linux": "vps", "lab": "homelab", "iot": "smarthome",
     "home": "smarthome", "onion": "tor", "passwords": "data",
     "secrets": "data", "ci": "supply", "release": "supply",
+    "gdpr": "privacy", "ndpa": "privacy", "data-protection": "privacy",
 }
 
 # ------------------------------------------------------------------- rules
@@ -780,6 +837,14 @@ RULES = [
      r"(getenv|environ\.get|process\.env\.\w+)\s*\(?[^\n)]{0,40}[,|][^\n)]*[\"'][A-Za-z0-9_\-]{16,}[\"']",
      "No real fallback secrets in code. Fail closed when the secret is missing, and rotate the literal.",
      "OWASP A02", "code"),
+    ("SEC106", "high", "Pre-ticked consent or marketing checkbox",
+     r"<input[^>]+type=[\"']checkbox[\"'][^>]+checked|<input[^>]+checked[^>]+type=[\"']checkbox[\"']",
+     "Consent must be an unticked, affirmative act. Remove checked and record consent with time and wording.",
+     "GDPR Art 4, 7; NDPA s.26", "any"),
+    ("SEC107", "medium", "Third party tracker loaded in page",
+     r"(googletagmanager\.com|google-analytics\.com|connect\.facebook\.net|hotjar\.com|mixpanel\.com|segment\.com/analytics)",
+     "Load trackers only after consent, reject as easy as accept, and name every tracker in the privacy notice.",
+     "GDPR Art 6, 7; ePrivacy rules", "any"),
 ]
 
 FILE_RULES = [
@@ -1046,6 +1111,20 @@ def scan_with_coverage(root, profiles=None, only=None):
                 "source": "CISA Secure by Design, OpenSSF Baseline",
                 "fingerprint": fingerprint("SEC096", ".", "securitymd"),
             })
+        collects = any(re.search(r"type=[\"'](email|password)[\"']", t) for t in seen_texts.values())
+        has_notice = any("privacy" in r.lower() for r in seen_texts) or any(
+            "privacy notice" in t.lower() or "privacy policy" in t.lower()
+            for t in seen_texts.values())
+        if collects and not has_notice:
+            findings.append({
+                "rule": "SEC108", "severity": "high",
+                "title": "Collects personal data with no privacy notice found",
+                "path": ".", "line": 0,
+                "evidence": "email or password field present, no privacy notice in scanned files",
+                "fix": "Publish a privacy notice before collection: controller, lawful basis, purposes, recipients, retention, rights, complaint route.",
+                "source": "GDPR Art 13, 14; NDPA s.27",
+                "fingerprint": fingerprint("SEC108", ".", "privacy"),
+            })
     kept = []
     for f in findings:
         if f["fingerprint"] in accepted:
@@ -1104,7 +1183,7 @@ def detect_profiles(root):
         found.append("smarthome")
     if has("torrc") or any(".onion" in r for r in rels):
         found.append("tor")
-    found += ["data", "supply"]
+    found += ["data", "privacy", "supply"]
     return found
 
 

@@ -19,15 +19,16 @@ Maintainer: Peter Archibong (ArchibongHQ)
 
 ## Status
 
-Version 0.1.0. The scanner, skill, profiles, templates, CI workflows and
+Version 0.2.0. The scanner, skill, profiles, templates, CI workflows and
 tests in this repo are the shipped surface. The scan of this repo is
 clean and the test suite passes. See `docs/ACCEPTANCE.md` for the proof
 run and its limits.
 
 ## What it does
 
-- **Scans for known bad patterns** across ten profiles: web, mobile,
-  desktop, agent, VPS, home lab, smart home, Tor, data, supply chain.
+- **Scans for known bad patterns** across eleven profiles: web, mobile,
+  desktop, agent, VPS, home lab, smart home, Tor, data, privacy law
+  (GDPR and Nigeria NDPA), supply chain.
   Secrets, private keys, injection sinks, unsafe agent instructions,
   cleartext mobile traffic, Electron and Tauri escapes, SSH and Docker
   exposure, MQTT and pairing mistakes, onion service leaks, unpinned
